@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import "../styles/global.css";
-import { Info } from "@lucide/astro";
+import { Info, TimerReset, CircleAlert, CircleCheck } from "@lucide/astro";
 ---
 
 <Layout>
@@ -13,16 +13,13 @@ import { Info } from "@lucide/astro";
         <Info />
       </a>
     </h1>
-
     <!-- Instructions -->
     <div class="hidden text-center text-gray-600 sm:block">
       <p class="mb-2">
         Drücke die <span class="font-medium text-black">LEERTASTE</span> mit dem ersten Atemzug um zu starten.
       </p>
-
       <p>Drücke <span class="font-medium text-black">ESC</span> zum Zurücksetzen.</p>
     </div>
-
     <!-- Counters -->
     <div class="mt-10 flex flex-col items-center gap-6 sm:gap-6">
       <!-- Timer Count Card -->
@@ -32,18 +29,31 @@ import { Info } from "@lucide/astro";
           <p id="timerValue" class="mt-1 text-4xl font-bold">0</p>
         </div>
       </div>
-
-      <!-- Breath Count Card -->
-      <div id="breathCard" class="w-full max-w-md rounded-xl bg-white p-6 shadow">
-        <div class="text-center">
+      <!-- Breath Count Card mit Fortschrittsbalken -->
+      <div id="breathCard" class="relative w-full max-w-md overflow-hidden rounded-xl bg-white p-6 shadow">
+        <!-- Fortschrittsbalken Hintergrund (nur sichtbar wenn Timer Card versteckt ist) -->
+        <div
+          id="progressBar"
+          class="absolute inset-0 h-full bg-linear-to-r from-teal-100 to-teal-200 transition-all duration-300 ease-linear sm:hidden"
+          style="width: 0%;"></div>
+        <div class="relative z-10 text-center">
           <p class="text-sm text-gray-500">Gezählte Atemzüge</p>
           <p id="breathCount" class="mt-1 text-4xl font-bold">0</p>
         </div>
       </div>
-
       <!-- BPM Card -->
       <div id="resultContainer" class="invisible h-48 w-full max-w-md">
-        <div id="bpmCard" class="hidden w-full max-w-md rounded-xl bg-white p-6 shadow">
+        <div id="bpmCard" class="relative hidden w-full max-w-md rounded-xl bg-white p-6 shadow">
+          <!-- Quality Icon - Top Right Corner -->
+          <button id="qualityIndicator" class="absolute top-3 right-3 hidden cursor-help" type="button">
+            <CircleCheck class="hidden size-6 text-green-500" id="checkIcon" />
+            <CircleAlert class="hidden size-6" id="warningIcon" />
+            <!-- Tooltip -->
+            <div id="qualityTooltip" class="absolute top-full right-0 mt-2 hidden w-56 rounded-lg bg-gray-800 px-3 py-2 text-xs text-white shadow-lg">
+              <p id="qualityText"></p>
+              <div class="absolute -top-1 right-3 h-2 w-2 rotate-45 bg-gray-800"></div>
+            </div>
+          </button>
           <div class="text-center">
             <p class="text-sm text-gray-500">Atemfrequenz</p>
             <div class="grid grid-cols-3 items-baseline justify-center">
@@ -59,14 +69,18 @@ import { Info } from "@lucide/astro";
         </div>
       </div>
     </div>
-
-    <div class="flex flex-col items-center">
+    <div class="flex flex-col items-center gap-4">
       <button
         class="hidden size-36 animate-pulse rounded-full bg-white text-2xl font-semibold tracking-wide text-gray-700 shadow-xl transition-all duration-150 active:scale-105 active:animate-none"
         id="tapButton">Start</button
       >
+      <button
+        class="flex hidden size-16 items-center justify-center rounded-full border text-center font-medium text-gray-700 shadow-md transition-colors hover:border hover:border-teal-600 hover:text-teal-600"
+        id="resetButton"
+      >
+        <TimerReset />
+      </button>
     </div>
   </div>
 </Layout>
-
 <script src="../scripts/breath.ts"></script>
